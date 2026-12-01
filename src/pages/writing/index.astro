@@ -6,8 +6,5 @@ import { getEntries, toRows } from '../../lib';
 const rows = await toRows('writing', await getEntries('writing'));
 ---
 <Base title="글 Writing">
-  <section class="intro">
-    <p>에세이와 노트<span class="en">Essays and notes</span></p>
-  </section>
-  <IndexList rows={rows} showKind={false} />
+  <IndexList heading="글 Writing" rows={rows} />
 </Base>

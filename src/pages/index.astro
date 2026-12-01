@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import IndexList from '../components/IndexList.astro';
 import { getEntries, toRows } from '../lib';
-import { site } from '../site.config';
 
 const rows = [
   ...(await toRows('works', await getEntries('works'))),
@@ -10,8 +9,5 @@ const rows = [
 ].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 ---
 <Base>
-  <section class="intro">
-    <p>{site.description.split(' — ')[0]}<span class="en">{site.description.split(' — ')[1]}</span></p>
-  </section>
-  <IndexList rows={rows} filters />
+  <IndexList heading="색인 Index" rows={rows} filters />
 </Base>

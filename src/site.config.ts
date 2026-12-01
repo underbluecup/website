@@ -2,7 +2,7 @@
 export const site = {
   name: '홍길동',
   nameEn: 'Gildong Hong',
-  description: '작업과 글을 모아두는 아카이브 — An archive of works and writing.',
+  description: '작업과 글을 모아두는 아카이브. An archive of works and writing.',
   email: 'hello@example.com',
   links: [
     { label: 'Instagram', href: 'https://instagram.com/' },

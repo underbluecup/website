@@ -12,29 +12,23 @@ const { Content } = await render(entry);
 const og = d.cover ? (await getImage({ src: d.cover, width: 1200, format: 'jpg' })).src : undefined;
 const extra = kind === 'works' ? (d as Extract<Entry, { collection: 'works' }>['data']) : undefined;
 const label = kindLabel[kind];
+const catEn = categoryEn[d.category];
 ---
 <Base title={d.title} description={d.summary} image={og}>
   <article>
-    <header class="entry-head">
-      <div class="crumb"><a href={`/${kind}/`}>{label.ko} {label.en}</a> / {d.category}</div>
-      <h1>{d.title}{d.titleEn && <span class="en">{d.titleEn}</span>}</h1>
-      <dl class="meta">
-        <div><dt>날짜 Date</dt><dd class="mono">{formatDate(d.date)}</dd></div>
-        <div><dt>분류 Category</dt><dd>{d.category}{categoryEn[d.category] && <span class="en"> {categoryEn[d.category]}</span>}</dd></div>
-        {extra?.place && <div><dt>장소 Place</dt><dd>{extra.place}</dd></div>}
-        {extra?.credits && <div><dt>크레딧 Credits</dt><dd>{extra.credits}</dd></div>}
-        {d.tags.length > 0 && <div><dt>태그 Tags</dt><dd>{d.tags.join(', ')}</dd></div>}
-      </dl>
-    </header>
-    <div class="entry-body">
-      {(d.summary || d.summaryEn) && (
-        <p class="summary">{d.summary}{d.summaryEn && <span class="en">{d.summaryEn}</span>}</p>
-      )}
-      <div class="prose"><Content /></div>
-    </div>
+    <p class="crumb"><a href={`/${kind}/`}>{label.ko} {label.en}</a> / {d.category}{catEn && ` ${catEn}`}</p>
+    <h1 class="entry-title">{d.title}{d.titleEn && <><br />{d.titleEn}</>}</h1>
+    <dl class="meta">
+      <div><dt>날짜 Date</dt><dd>{formatDate(d.date)}</dd></div>
+      {extra?.place && <div><dt>장소 Place</dt><dd>{extra.place}</dd></div>}
+      {extra?.credits && <div><dt>크레딧 Credits</dt><dd>{extra.credits}</dd></div>}
+      {d.tags.length > 0 && <div><dt>태그 Tags</dt><dd>{d.tags.join(', ')}</dd></div>}
+    </dl>
+    {(d.summary || d.summaryEn) && <p class="summary">{d.summary}{d.summaryEn && ` ${d.summaryEn}`}</p>}
+    <div class="prose"><Content /></div>
     <nav class="pager">
-      {newer && <a class="prev" href={`/${kind}/${newer.id}/`}><span class="pl">← 다음 글 Newer</span><span class="pt">{newer.data.title}</span></a>}
-      {older && <a class="next" href={`/${kind}/${older.id}/`}><span class="pl">이전 글 Older →</span><span class="pt">{older.data.title}</span></a>}
+      {newer && <a class="prev" href={`/${kind}/${newer.id}/`}>← {newer.data.title}</a>}
+      {older && <a class="next" href={`/${kind}/${older.id}/`}>{older.data.title} →</a>}
     </nav>
   </article>
 </Base>

@@ -1,35 +1,31 @@
 ---
 import type { Row } from '../lib';
-import { kindLabel } from '../lib';
 
-interface Props { rows: Row[]; filters?: boolean; showKind?: boolean }
-const { rows, filters = false, showKind = true } = Astro.props;
+interface Props { heading: string; rows: Row[]; filters?: boolean }
+const { heading, rows, filters = false } = Astro.props;
 const count = (k?: string) => (k ? rows.filter((r) => r.kind === k).length : rows.length);
 ---
-<section class="index" data-index>
-  <div class="index-bar">
-    {filters ? (
+<section data-index>
+  <div class="section-head">
+    <h2>{heading}</h2>
+    {filters && (
       <div class="filters" role="group" aria-label="분류">
         <button type="button" data-filter="all" aria-pressed="true">전체 All<sup>{count()}</sup></button>
         <button type="button" data-filter="works" aria-pressed="false">작업 Works<sup>{count('works')}</sup></button>
         <button type="button" data-filter="writing" aria-pressed="false">글 Writing<sup>{count('writing')}</sup></button>
       </div>
-    ) : (
-      <span>Index <span class="mono muted">{rows.length}</span></span>
     )}
   </div>
   <div class="index-head" aria-hidden="true">
     <span>연도 Year</span><span>제목 Title</span><span>분류 Category</span>
-    {showKind ? <span class="c-kind">구분 Type</span> : <span />}
   </div>
   <ul class="index-list">
     {rows.map((r, i) => (
       <li>
         <a class="index-row" href={r.href} data-kind={r.kind} data-cover={r.cover}>
-          <span class="c-year mono" data-repeat={String(i > 0 && rows[i - 1].year === r.year)}>{r.year}</span>
-          <span class="c-title"><span class="t-ko">{r.title}</span>{r.titleEn && <span class="t-en en">{r.titleEn}</span>}</span>
-          <span class="c-cat">{r.category}{r.categoryEn && <span class="en"> {r.categoryEn}</span>}</span>
-          <span class="c-kind">{showKind ? kindLabel[r.kind].en : ''}</span>
+          <span class="c-year" data-repeat={String(i > 0 && rows[i - 1].year === r.year)}>{r.year}</span>
+          <span class="c-title">{r.title}{r.titleEn && ` ${r.titleEn}`}</span>
+          <span class="c-cat">{r.category}{r.categoryEn && ` ${r.categoryEn}`}</span>
         </a>
       </li>
     ))}
