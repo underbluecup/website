@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import { site } from '../site.config';
+
+interface Props { title?: string; description?: string; image?: string }
+const { title, description = site.description, image } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} ${site.nameEn}`;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/works/', ko: '작업', en: 'Works' },
+  { href: '/writing/', ko: '글', en: 'Writing' },
+  { href: '/about/', ko: '소개', en: 'About' },
+];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site-header">
+        <a class="site-name" href="/">{site.name}<span class="en">{site.nameEn}</span></a>
+        <nav class="site-nav">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>
+              {n.ko}<span class="en">{n.en}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main><slot /></main>
+      <footer class="site-footer">
+        <span>© {new Date().getFullYear()} {site.nameEn}</span>
+        <nav>
+          <a href={`mailto:${site.email}`}>Email</a>
+          {site.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

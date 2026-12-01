@@ -1,0 +1,83 @@
+---
+import type { Row } from '../lib';
+import { kindLabel } from '../lib';
+
+interface Props { rows: Row[]; filters?: boolean; showKind?: boolean }
+const { rows, filters = false, showKind = true } = Astro.props;
+const count = (k?: string) => (k ? rows.filter((r) => r.kind === k).length : rows.length);
+---
+<section class="index" data-index>
+  <div class="index-bar">
+    {filters ? (
+      <div class="filters" role="group" aria-label="분류">
+        <button type="button" data-filter="all" aria-pressed="true">전체 All<sup>{count()}</sup></button>
+        <button type="button" data-filter="works" aria-pressed="false">작업 Works<sup>{count('works')}</sup></button>
+        <button type="button" data-filter="writing" aria-pressed="false">글 Writing<sup>{count('writing')}</sup></button>
+      </div>
+    ) : (
+      <span>Index <span class="mono muted">{rows.length}</span></span>
+    )}
+  </div>
+  <div class="index-head" aria-hidden="true">
+    <span>연도 Year</span><span>제목 Title</span><span>분류 Category</span>
+    {showKind ? <span class="c-kind">구분 Type</span> : <span />}
+  </div>
+  <ul class="index-list">
+    {rows.map((r, i) => (
+      <li>
+        <a class="index-row" href={r.href} data-kind={r.kind} data-cover={r.cover}>
+          <span class="c-year mono" data-repeat={String(i > 0 && rows[i - 1].year === r.year)}>{r.year}</span>
+          <span class="c-title"><span class="t-ko">{r.title}</span>{r.titleEn && <span class="t-en en">{r.titleEn}</span>}</span>
+          <span class="c-cat">{r.category}{r.categoryEn && <span class="en"> {r.categoryEn}</span>}</span>
+          <span class="c-kind">{showKind ? kindLabel[r.kind].en : ''}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {rows.length === 0 && <p class="index-empty">아직 올라온 글이 없습니다. Nothing here yet.</p>}
+  <img class="preview" alt="" aria-hidden="true" data-preview />
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-index]')) {
+    const rows = [...root.querySelectorAll<HTMLAnchorElement>('.index-row')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+
+    // 분류 필터: 보이는 행 기준으로 연도 반복 표시를 다시 계산
+    const apply = (f: string) => {
+      let prev = '';
+      for (const row of rows) {
+        const show = f === 'all' || row.dataset.kind === f;
+        row.parentElement!.hidden = !show;
+        if (!show) continue;
+        const y = row.querySelector<HTMLElement>('.c-year')!;
+        y.dataset.repeat = String(y.textContent === prev);
+        prev = y.textContent ?? '';
+      }
+    };
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        apply(b.dataset.filter!);
+      });
+    }
+
+    // 마우스를 올리면 대표 이미지를 커서 옆에 표시
+    const preview = root.querySelector<HTMLImageElement>('[data-preview]')!;
+    if (!matchMedia('(hover: hover)').matches) continue;
+    const move = (e: MouseEvent) => {
+      const w = preview.offsetWidth, h = preview.offsetHeight || w * 0.7;
+      const x = Math.min(e.clientX + 24, innerWidth - w - 16);
+      const y = Math.min(Math.max(e.clientY - h / 2, 16), innerHeight - h - 16);
+      preview.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    for (const row of rows) {
+      const src = row.dataset.cover;
+      if (!src) continue;
+      new Image().src = src;
+      row.addEventListener('mouseenter', (e) => { preview.src = src; move(e); preview.classList.add('on'); });
+      row.addEventListener('mousemove', move);
+      row.addEventListener('mouseleave', () => preview.classList.remove('on'));
+    }
+  }
+</script>

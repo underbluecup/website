@@ -1,0 +1,14 @@
+---
+import Entry from '../../components/Entry.astro';
+import { getEntries } from '../../lib';
+
+export async function getStaticPaths() {
+  const list = await getEntries('works');
+  return list.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, newer: list[i - 1], older: list[i + 1] },
+  }));
+}
+const { entry, newer, older } = Astro.props;
+---
+<Entry kind="works" entry={entry} newer={newer} older={older} />
